@@ -4,15 +4,15 @@
 
 ## 运行
 
-用 IDEA 打开这个目录，选择本机 JDK，把 `src` 标记为 Sources Root，然后运行 `src/market/Main.java`。运行后会打开一个空白窗口。
-
-也可以在项目根目录执行以下 PowerShell 命令。
+用 VS Code 打开项目根目录，也就是能看到 `src` 和 `README.md` 的那一层。打开 PowerShell 终端，执行下面三行。运行后会打开一个空白窗口。
 
 ```powershell
 New-Item -ItemType Directory -Force out
 javac -encoding UTF-8 -d out (Get-ChildItem src/market/*.java).FullName
 java -cp out market.Main
 ```
+
+用 IDEA 的同学可以把 `src` 标记为 Sources Root，然后运行 `src/market/Main.java`。
 
 ## 分工
 
@@ -22,4 +22,86 @@ java -cp out market.Main
 | 组员 2 | `LoginFrame.java`、`MarketFrame.java` | 登录窗口、商品列表、发布窗口和详情 |
 | 组员 3 | `Goods.java`、`GoodsService.java` | 商品字段、发布逻辑、关键词搜索和分类筛选 |
 
-`Main.java` 是程序入口。`data/` 预留给 TXT 数据文件。开始写功能前，三人先一起确定商品字段和 TXT 的存储格式。
+`Main.java` 是程序入口。`data/` 预留给 TXT 数据文件。
+
+## 商品字段和 TXT 格式
+
+### Goods 字段
+
+| 字段 | Java 类型 | 填写规则 |
+| --- | --- | --- |
+| `id` | `String` | 发布时用 `UUID.randomUUID().toString()` 生成商品编号 |
+| `name` | `String` | 商品名称，必填 |
+| `price` | `BigDecimal` | 人民币价格，允许 0 元，最多两位小数 |
+| `category` | `String` | 从「教材书籍、数码电子、生活用品、其他」中选一个 |
+| `description` | `String` | 商品描述，可以留空 |
+| `sellerUsername` | `String` | 取当前登录用户的用户名 |
+
+发布表单填写名称、价格、分类和描述。商品列表筛选时可以选「全部」，文件里保存商品的实际分类。
+
+### 商品文件
+
+商品保存到项目根目录下的 `data/goods.txt`。文件用 UTF-8 编码，一行一件商品，首行直接写商品记录。字段顺序固定，用竖线 `|` 分隔。
+
+```text
+id|name|price|category|description|sellerUsername
+```
+
+第二条示例的描述为空，所以有两个相邻的竖线。
+
+```text
+550e8400-e29b-41d4-a716-446655440000|Java 程序设计教材|15.00|教材书籍|有少量笔记|student01
+c9b6fa48-8dca-4b3f-9f8b-ad0c0a834f40|衣架|0.00|生活用品||student02
+```
+
+价格按两位小数写入，比如 `15.00`。商品文本字段里不能输入竖线或换行。组员 1 读取时用 `line.split("\\|", -1)` 拆成六列。组员 3 负责发布时的字段校验，组员 2 按上表做表单和筛选选项。
+
+## 用 Git 一起开发
+
+### 第一次拿到项目
+
+在准备放项目的目录打开 PowerShell，依次执行下面两行，再用 VS Code 打开 `java-Group-work` 文件夹。
+
+```powershell
+git clone git@github.com:llx140049/java-Group-work.git
+cd java-Group-work
+```
+
+用 HTTPS 的同学可以把克隆地址换成 `https://github.com/llx140049/java-Group-work.git`。
+
+### 进入自己的分支
+
+刚克隆项目后，在项目终端执行自己那一行。第一、二组员新建分支，第三组员的分支已在 GitHub 上，可以直接切过去。
+
+| 成员 | 第一次进入分支 |
+| --- | --- |
+| 组员 1 | `git switch -c member1_user` |
+| 组员 2 | `git switch -c member2_gui` |
+| 组员 3 | `git switch --track origin/member3_goods` |
+
+平时用 `git status -sb` 看自己在哪个分支。`main` 用来放大家一起跑过的版本。
+
+### 提交并上传
+
+改好一小块功能，先运行一下项目，再用 `git status` 看改了哪些文件。比如组员 2 改好了登录窗口，可以这样提交。
+
+```powershell
+git add src/market/LoginFrame.java
+git commit -m "添加登录窗口"
+git push -u origin member2_gui
+```
+
+`git add` 选中这次要交的文件，`git commit` 保存到本地，`git push` 上传到 GitHub。照着示例操作时，把文件名、提交说明和分支名换成自己的。第一次推送设置好分支后，以后提交完执行 `git push` 即可。
+
+### 合并和同步
+
+大家先一起跑通「登录 → 显示一条商品」再做第一次合并。代码推上去后，在 GitHub 开一个 Pull Request，`base` 选 `main`，`compare` 选自己的分支，由组员 1 检查后合并。
+
+当 `main` 有新代码时，先提交手上写好的改动，再在自己的分支上执行下面两行。同步完运行一下项目，再接着写。
+
+```powershell
+git fetch origin
+git merge origin/main
+```
+
+如果要改大家共用的商品字段或文件格式，先在群里说一声，方便其他人一起调整。
