@@ -95,7 +95,7 @@ git push -u origin member2_gui
 
 ### 合并和同步
 
-大家先一起跑通「登录 → 显示一条商品」再做第一次合并。代码推上去后，在 GitHub 开一个 Pull Request，`base` 选 `main`，`compare` 选自己的分支，由组员 1 检查后合并。
+大家先一起跑通「登录 → 显示一条商品」再做第一次合并。代码推上去后，在 GitHub 开一个 Pull Request，`base` 选 `main`，`compare` 选自己的分支， 检查后合并。
 
 当 `main` 有新代码时，先提交手上写好的改动，再在自己的分支上执行下面两行。同步完运行一下项目，再接着写。
 
@@ -104,4 +104,3 @@ git fetch origin
 git merge origin/main
 ```
 
-如果要改大家共用的商品字段或文件格式，先在群里说一声，方便其他人一起调整。
