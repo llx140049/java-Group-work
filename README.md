@@ -56,6 +56,12 @@ c9b6fa48-8dca-4b3f-9f8b-ad0c0a834f40|衣架|0.00|生活用品||student02
 
 价格按两位小数写入，比如 `15.00`。商品文本字段里不能输入竖线或换行。组员 1 读取时用 `line.split("\\|", -1)` 拆成六列。组员 3 负责发布时的字段校验，组员 2 按上表做表单和筛选选项。
 
+### 商品功能联调
+
+- 组员 1 让 `TxtStore` 实现 `GoodsService.Store`。`readGoods()` 从文件读出商品列表，文件还未创建时返回空列表。`appendGoods(Goods goods)` 把一件商品追加到文件。
+- 组员 2 把存储对象传给 `GoodsService`。点击发布时调用 `publish(name, priceText, category, description, sellerUsername)`，最后一个参数传当前登录的用户名。发布成功后刷新列表，输入有误时可以直接显示 `IllegalArgumentException` 的消息，读写失败时显示文件错误提示。
+- 发布表单用 `GoodsService.CATEGORIES` 填分类选项，列表筛选再加上 `GoodsService.ALL_CATEGORIES`。打开列表、点击筛选和定时刷新时都调用 `search(keyword, category)`。它会重新读取商品，按名称或描述匹配关键词，并应用选中的分类。
+
 ## 用 Git 一起开发
 
 ### 第一次拿到项目
