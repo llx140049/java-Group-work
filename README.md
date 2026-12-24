@@ -104,3 +104,33 @@ git fetch origin
 git merge origin/main
 ```
 
+## 用户文件和登录注册
+
+用户模块已完成注册、登录和改密码。账号保存在 `data/users.txt` 中，写法和 `goods.txt` 一样：UTF-8 编码，一行一个用户，首行直接写记录，字段用竖线分隔。
+
+| 字段 | Java 类型 | 填写规则 |
+| --- | --- | --- |
+| `id` | `int` | 注册时自动生成，现有最大编号加 1 |
+| `username` | `String` | 账号，3~16 位字母、数字或下划线，不能重复 |
+| `password` | `String` | 密码，6~20 位 |
+| `nickname` | `String` | 昵称，1~10 个字 |
+| `phone` | `String` | 手机号，1 开头的 11 位数字 |
+| `registerTime` | `String` | 注册时间，`yyyy-MM-dd HH:mm:ss` |
+
+```text
+id|username|password|nickname|phone|registerTime
+```
+
+```text
+1|demo|123456|示例同学|13800000000|2026-12-20 09:30:00
+2|test|123456|测试号|13900000000|2026-12-21 14:05:00
+```
+
+读取时用 `line.split("\\|", -1)` 拆成六列，账号、昵称里不能有竖线和换行，`UserService` 已经拦掉了。界面不用读写文件，`new UserService()` 之后直接调：
+
+```java
+User user = userService.login(账号, 密码);   // 失败返回 null，原因看 getMessage()
+String error = userService.register(账号, 密码, 确认密码, 昵称, 手机号);   // 成功返回 null，失败弹 error
+```
+
+改密码用 `changePassword(用户编号, 原密码, 新密码)`，成功返回 `true`。文件读写都在 `TxtStore`：读、写、追加用 `readLines`、`writeLines`、`appendLine`，拆字段用 `split`，拼一行用 `join`，价格用 `price` 保两位小数，商品编号用 `newId()`。界面没写好就先跑 `Main.java`，控制台能注册、登录、看商品列表。
