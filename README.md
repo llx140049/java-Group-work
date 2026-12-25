@@ -4,7 +4,7 @@
 
 ## 运行
 
-用 VS Code 打开项目根目录，也就是能看到 `src` 和 `README.md` 的那一层。打开 PowerShell 终端，执行下面三行。运行后会打开一个空白窗口。
+用 VS Code 打开项目根目录，也就是能看到 `src` 和 `README.md` 的那一层。打开 PowerShell 终端，执行下面三行。运行后会打开登录窗口。
 
 ```powershell
 New-Item -ItemType Directory -Force out
@@ -14,12 +14,14 @@ java -cp out market.Main
 
 用 IDEA 的同学可以把 `src` 标记为 Sources Root，然后运行 `src/market/Main.java`。
 
+演示账号：`demo / 123456`。
+
 ## 分工
 
 | 成员 | 文件 | 后续任务 |
 | --- | --- | --- |
 | 组员 1 | `User.java`、`UserService.java`、`TxtStore.java` | 用户、登录注册、TXT 文件读写 |
-| 组员 2 | `LoginFrame.java`、`MarketFrame.java` | 登录窗口、商品列表、发布窗口和详情 |
+| 组员 2 | `LoginFrame.java`、`MarketFrame.java`、`RegisterDialog.java`、`PublishGoodsDialog.java`、`GoodsDetailDialog.java` | 登录注册、商品列表、发布窗口、详情和界面主题 |
 | 组员 3 | `Goods.java`、`GoodsService.java` | 商品字段、发布逻辑、关键词搜索和分类筛选 |
 
 `Main.java` 是程序入口。`data/` 预留给 TXT 数据文件。
@@ -58,9 +60,18 @@ c9b6fa48-8dca-4b3f-9f8b-ad0c0a834f40|衣架|0.00|生活用品||student02
 
 ### 商品功能联调
 
-- 组员 1 让 `TxtStore` 实现 `GoodsService.Store`。`readGoods()` 从文件读出商品列表，文件还未创建时返回空列表。`appendGoods(Goods goods)` 把一件商品追加到文件。
+- 组员 1 让 `TxtStore` 实现 `GoodsService.Store`。`readGoods()` 从文件读出商品列表，文件还未创建时返回空列表。`appendGoods(Goods goods)` 把一件商品追加到文件。当前分支先用 `TxtGoodsStore` 做临时适配，组员 1 的存储对象完成后可以在 `Main` 里替换。
 - 组员 2 把存储对象传给 `GoodsService`。点击发布时调用 `publish(name, priceText, category, description, sellerUsername)`，最后一个参数传当前登录的用户名。发布成功后刷新列表，输入有误时可以直接显示 `IllegalArgumentException` 的消息，读写失败时显示文件错误提示。
 - 发布表单用 `GoodsService.CATEGORIES` 填分类选项，列表筛选再加上 `GoodsService.ALL_CATEGORIES`。打开列表、点击筛选和定时刷新时都调用 `search(keyword, category)`。它会重新读取商品，按名称或描述匹配关键词，并应用选中的分类。
+
+## 组员2的图形界面
+
+- 登录窗口：账号、密码、回车登录、注册入口、演示账号提示。
+- 注册弹窗：账号、昵称、手机号、密码、确认密码，校验由 `UserService` 负责。
+- 主界面：商品表格、关键词搜索、分类筛选、重置、手动刷新、15 秒自动刷新。
+- 商品详情：双击商品行或选中后按回车打开，支持按 Esc 关闭。
+- 发布商品：填写名称、价格、分类和描述，调用 `GoodsService.publish` 保存；发布成功后刷新列表并定位到新商品。
+- 退出登录：确认后回到登录窗口。
 
 ## 用 Git 一起开发
 
